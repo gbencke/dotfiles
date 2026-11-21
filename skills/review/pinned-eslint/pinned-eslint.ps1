@@ -248,9 +248,16 @@ $createdDirectories = @()
 $repoNodeModules = Join-Path $repo 'node_modules'
 if (Test-Path -LiteralPath $repoNodeModules -PathType Container) {
     $packages = Get-PackageDirectories (Join-Path $store 'node_modules')
+    $pinnedNames = @("eslint@$version") + $plugins |
+        ForEach-Object { $_ -replace '(?<=.)@[^@/]*$', '' }
     foreach ($package in $packages) {
         $relativePackage = $package.Name.Replace('/', [string][IO.Path]::DirectorySeparatorChar)
         $mountPoint = Join-Path $repoNodeModules $relativePackage
+        # Keep the repo's own copy of a transitive dependency, so its types stay real.
+        if ((Test-Path -LiteralPath $mountPoint -PathType Container) -and
+            $pinnedNames -notcontains $package.Name) {
+            continue
+        }
         if (-not (Test-Path -LiteralPath $mountPoint -PathType Container)) {
             $parent = Split-Path -Parent $mountPoint
             $parentWasMissing = -not (Test-Path -LiteralPath $parent -PathType Container)
