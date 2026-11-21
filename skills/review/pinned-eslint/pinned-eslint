@@ -153,12 +153,20 @@ bargs=(
 )
 (( ${#config_mount} )) && bargs+=( "${config_mount[@]}" )
 
+typeset -A pinned_names
+for spec in "eslint@$version" "${plugins[@]}"; do
+  name=${spec%@*}
+  pinned_names[${name:-$spec}]=1
+done
+
 if [[ -d $repo/node_modules ]]; then
   for package_dir in "$store"/node_modules/*(N-/) "$store"/node_modules/@*/*(N-/); do
     package_name=${package_dir#$store/node_modules/}
     [[ $package_name == .bin || $package_name == @* && $package_name != */* ]] && continue
 
     mount_point="$repo/node_modules/$package_name"
+    # Keep the repo's own copy of a transitive dependency, so its types stay real.
+    [[ -d $mount_point && -z ${pinned_names[$package_name]-} ]] && continue
     if [[ ! -d $mount_point ]]; then
       parent_was_missing=false
       [[ $package_name == */* && ! -d ${mount_point:h} ]] && parent_was_missing=true

@@ -220,5 +220,5 @@ Select-String -Path C:\Temp\eslint.txt -Pattern '\[(Error|Warning)/[^]]+\]' -All
 ## Caveats
 
 - Do not run `--fix` unless the user asks. It edits files in place.
-- With a repo `node_modules`, the pinned packages are bind-mounted over the repo's copies, read-only. Without one, the script prints a warning. The bundled formatter resolves from the pinned cache either way; project imports and type checks can still require the repo's dependencies.
+- With a repo `node_modules`, the pinned packages are bind-mounted over the repo's copies, read-only. A transitive dependency of the pinned set (for example ESLint's `ajv` 6) is mounted only when the repo does not have that package, so the repo's own copy (for example `ajv` 8) keeps its types. Without one, the script prints a warning. The bundled formatter resolves from the pinned cache either way; project imports and type checks can still require the repo's dependencies.
 - Errors such as `install bubblewrap` or `config not found` are fatal. Report them as-is.
