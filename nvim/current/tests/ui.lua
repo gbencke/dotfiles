@@ -1,5 +1,6 @@
 -- Run: nvim -i NONE -c 'luafile tests/ui.lua'
--- Also run with --headless to check that startup does not open a sidebar.
+-- Also run with --headless to check that startup does not open a sidebar
+-- and that Neovide settings apply when Neovide attaches later.
 vim.api.nvim_create_autocmd("VimEnter", {
   once = true,
   callback = function()
@@ -32,6 +33,11 @@ vim.api.nvim_create_autocmd("VimEnter", {
         end
         if not interactive then
           assert(#tree_windows() == 0, "Neo-tree opened in headless mode")
+          -- `neovide --server` attaches after startup and sets g:neovide only then.
+          vim.g.neovide = true
+          vim.api.nvim_exec_autocmds("UIEnter", { modeline = false })
+          assert(vim.o.guifont == "GeistMono Nerd Font:h9", "Neovide font not set on a late attach")
+          assert(vim.g.neovide_cursor_animation_length == 0, "Neovide cursor animation not disabled on a late attach")
           return
         end
         assert(vim.wait(5000, function()
