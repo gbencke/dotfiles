@@ -2,6 +2,9 @@
 -- Uses real Tree-sitter parsers and an in-memory clipboard (no desktop changes).
 local temp = vim.fn.tempname()
 local config = vim.fn.getcwd()
+-- Copied paths must use the OS-native separator only (Windows: \, never a / mix).
+local win = vim.fn.has("win32") == 1
+local function native(path) return win and (path:gsub("/", "\\")) or path end
 local ok, err = pcall(function()
   local copied, notice, level
   vim.g.mapleader = " "
@@ -19,6 +22,9 @@ local ok, err = pcall(function()
     notice, level = nil, nil
     mapping.callback()
     assert(copied == expected, key .. ": expected " .. tostring(expected) .. ", got " .. tostring(copied))
+    if win and (key == "P" or key == "R") then
+      assert(not copied:find("/", 1, true), key .. ": path mixes / into a Windows path: " .. copied)
+    end
     assert(level ~= vim.log.levels.WARN and level ~= vim.log.levels.ERROR, notice)
   end
 
@@ -34,11 +40,11 @@ local ok, err = pcall(function()
   vim.fn.mkdir(temp .. "/repo/src", "p")
   vim.api.nvim_buf_set_name(0, temp .. "/repo/src/example file.ts")
   copy("F", "example file.ts")
-  copy("P", temp .. "/repo/src/example file.ts")
-  copy("R", temp .. "/repo") -- Uses the file's repo, not Neovim's cwd.
+  copy("P", native(temp .. "/repo/src/example file.ts"))
+  copy("R", native(temp .. "/repo")) -- Uses the file's repo, not Neovim's cwd.
   vim.fn.delete(temp .. "/repo/.git", "d")
   vim.fn.writefile({ "gitdir: /unused/worktree" }, temp .. "/repo/.git")
-  copy("R", temp .. "/repo") -- Worktree/submodule .git files also mark roots.
+  copy("R", native(temp .. "/repo")) -- Worktree/submodule .git files also mark roots.
   vim.fn.delete(temp .. "/repo/.git")
   unchanged("R")
 
@@ -105,7 +111,7 @@ local ok, err = pcall(function()
   vim.cmd.cd(temp)
   unchanged("R")
   vim.fn.mkdir(temp .. "/.git", "p")
-  copy("R", temp) -- An unnamed buffer uses cwd for repo lookup.
+  copy("R", native(temp)) -- An unnamed buffer uses cwd for repo lookup.
   vim.bo.buftype = "nofile"
   vim.api.nvim_buf_set_name(0, "scratch")
   unchanged("F")
