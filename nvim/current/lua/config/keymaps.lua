@@ -31,10 +31,17 @@ map("n", "<leader>bs", function()
 end, { desc = "Save buffer as" })
 
 -- Copy file/project information and enclosing symbol names to the system clipboard.
+-- Buffer names and vim.fs mix / and \ on Windows; copy the OS-native form.
+local function native_path(path)
+  if not path or path == "" then return path end
+  path = vim.fs.normalize(path, { expand_env = false })
+  return vim.fn.has("win32") == 1 and (path:gsub("/", "\\")) or path
+end
+
 local function file_path()
   if vim.bo.buftype ~= "" then return "" end
   local path = vim.api.nvim_buf_get_name(0)
-  return vim.fn.isdirectory(path) == 0 and path or ""
+  return vim.fn.isdirectory(path) == 0 and native_path(path) or ""
 end
 
 local function symbol_name(kind)
@@ -89,7 +96,7 @@ copy_map("F", "file name", function() return vim.fn.fnamemodify(file_path(), ":t
 copy_map("P", "absolute file path", file_path)
 copy_map("C", "class name", function() return symbol_name("class") end)
 copy_map("M", "method/function name", function() return symbol_name("function") end)
-copy_map("R", "repository root", function() return vim.fs.root(0, ".git") end)
+copy_map("R", "repository root", function() return native_path(vim.fs.root(0, ".git")) end)
 
 -- Clear search highlight
 map("n", "<Esc>", ":nohlsearch<CR>", { silent = true })

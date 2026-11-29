@@ -44,7 +44,10 @@ local ok, err = pcall(function()
   vim.ui.input = function(_, on_confirm) on_confirm(target) end
   vim.fn.maparg(vim.g.mapleader .. "bs", "n", false, true).callback()
   vim.ui.input = input
-  assert(vim.api.nvim_buf_get_name(fresh) == target, "Buffer was not renamed by save-as")
+  -- Neovim stores Windows buffer names with \ even when the input mixed in /.
+  local expected = vim.fn.has("win32") == 1 and (target:gsub("/", "\\")) or target
+  assert(vim.api.nvim_buf_get_name(fresh) == expected,
+    "Buffer was not renamed by save-as: expected " .. expected .. ", got " .. vim.api.nvim_buf_get_name(fresh))
   assert(vim.fn.readfile(target)[1] == "saved", "Save-as did not write the file")
 end)
 vim.fn.confirm = confirm

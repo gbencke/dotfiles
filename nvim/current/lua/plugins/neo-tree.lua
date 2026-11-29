@@ -26,7 +26,8 @@ return {
         filtered_items = {
           hide_dotfiles = false,
           -- Include ignored dotfiles and their descendants, not unrelated ignored files.
-          always_show_by_pattern = { ".*", "*/.*/*" },
+          -- Neo-tree matches against the full path only if the pattern has the OS separator.
+          always_show_by_pattern = { ".*", vim.fn.has("win32") == 1 and "*\\\\.*\\\\*" or "*/.*/*" },
         },
         -- Watch the filesystem so external moves/creates show up without a manual refresh.
         use_libuv_file_watcher = true,

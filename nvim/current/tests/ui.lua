@@ -10,7 +10,11 @@ vim.api.nvim_create_autocmd("VimEnter", {
           assert(not require("lazy.core.config").plugins[name], name .. " is still configured")
         end
         local filters = require("neo-tree.sources.manager").get_state("filesystem").filtered_items
-        local matches = require("neo-tree.utils").is_filtered_by_pattern
+        -- Neo-tree passes OS-native paths, so test with the native separator.
+        local function matches(patterns, path, name)
+          if vim.fn.has("win32") == 1 then path = path:gsub("/", "\\") end
+          return require("neo-tree.utils").is_filtered_by_pattern(patterns, path, name)
+        end
         assert(not filters.hide_dotfiles, "Neo-tree hides dotfiles")
         assert(matches(filters.always_show_by_pattern, "/repo/.env", ".env"), "Ignored dotfiles are not always shown")
         assert(matches(filters.always_show_by_pattern, "/repo/.config/settings.json", "settings.json"),
