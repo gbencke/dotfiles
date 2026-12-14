@@ -26,6 +26,12 @@
 - Never create worktrees inside a repository (including `.worktrees/` or `.claude/worktrees/`), beside it, or in `/tmp`.
 - Do not move or delete existing worktrees unless the user asks.
 
+### Temporary Files
+
+- Do all temporary work in `~/tmpFiles/` (a symlink to `/mnt/d/tmpFiles/`): scratch files, run logs, screenshots, evidence videos, runner scripts, downloads.
+- Use `~/tmpFiles/<topic>/` to keep tasks separate. Create the folder first.
+- Never use `/tmp`, `/mnt/d/tmp/` or the session scratchpad. A WSL crash wipes `/tmp` (it happened on 2026-11-23 and lost run logs).
+
 ### Architecture Principles
 
 - **Composition over inheritance** - Use dependency injection

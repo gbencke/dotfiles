@@ -8,6 +8,10 @@ pi is the source of truth. The shared rules live in pi's SYSTEM.md; edit them th
 
 Always create Git worktrees under `~/git.worktrees/`. Follow the **Git Worktrees** rules in the imported `SYSTEM.md`.
 
+## Temporary Files
+
+Do all temporary work in `~/tmpFiles/`. Follow the **Temporary Files** rules in the imported `SYSTEM.md`.
+
 ## Additions not yet in SYSTEM.md
 
 ### My Profile as Developer
