@@ -11,7 +11,8 @@
     "npm:@juicesharp/rpiv-ask-user-question",
     "npm:@juicesharp/rpiv-todo",
     "packages/pi-archify",
-    "npm:pi-vimmode"
+    "npm:pi-vimmode",
+    "npm:pi-subagents"
   ],
   "powerline": {
     "preset": "full",
