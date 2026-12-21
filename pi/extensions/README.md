@@ -11,6 +11,8 @@ These extensions are loaded dynamically and register various functions that the 
 - **`lsp.ts`**: Implements Language Server Protocol features (diagnostics, definitions, hover) using `ast-grep` and `typescript-language-server`.
 - **`obscura.ts`**: Provides web scraping and headless browser capabilities via the Obscura engine.
 - **`tavily.ts`**: Integrates Tavily AI search to allow the agent to search the web for recent documentation or solutions.
+- **`context-dump.ts`**: On each interactive (TUI) session start, writes the system prompt with a short metadata header to `~/tmpFiles/pi-contexts/<YYYY-MM-DDTHH-MM-SS>.<session_id>.txt` (local time). Override the folder with `PI_CONTEXTS_DIR`. Skips print, JSON and RPC modes (subagents).
+- **`herdr-agent-state.ts`**: Reports pi agent state (idle, working, blocked) to herdr. Same job as `~/.claude/hooks/herdr-agent-state.sh` for Claude Code.
 - **`goal-loop/`**: `/goal <check> :: <task>` keeps fixing until the check command exits 0. Each failed attempt starts a fresh session seeded with only the goal and the failure tail; `/goal-stop` ends the loop after the current attempt. Self-check in `goal-loop/goal-loop.test.ts` (`npx tsx goal-loop.test.ts`).
 - **`openrouter-fusion.ts`**: For requests to the `openrouter/fusion` model, adds OpenRouter's `fusion` plugin with the analysis models and judge from that model's `fusionConfig` in `~/.pi/agent/models.json`. Other requests are unchanged.
 - **`tools-command.ts`**: Implements a `/tools` slash command to list all available tools to the user in the agent's UI.
