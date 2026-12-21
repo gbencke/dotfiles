@@ -1,0 +1,89 @@
+% Shared by handbook.cls and fieldguide.cls: page size, drawing styles,
+% checked drawings, inline code and the numbered source list.
+% Uses only packages found in a basic TeX Live install.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{visual-summary}[2026/12/21 Shared visual-summary styles]
+\RequirePackage{fontspec}
+\RequirePackage{mathtools,amssymb}
+\RequirePackage{array,tabularx,booktabs}
+\RequirePackage{graphicx,xcolor}
+\RequirePackage{microtype}
+\RequirePackage{fancyhdr}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,patterns.meta,decorations.pathreplacing}
+\PassOptionsToPackage{hyphens}{url}
+\RequirePackage[hidelinks]{hyperref}
+
+% 4:5 page: reads well on a phone and matches social-media image ratio.
+\RequirePackage[paperwidth=210mm,paperheight=262.5mm]{geometry}
+
+\definecolor{ink}{HTML}{141414}
+\definecolor{quiet}{HTML}{666666}
+\definecolor{accent}{HTML}{141414}
+\definecolor{soft}{HTML}{EBEBEB}
+\definecolor{strong}{HTML}{C8C8C8}
+\AtBeginDocument{\color{ink}%
+  \abovedisplayshortskip=8pt plus 3pt \belowdisplayshortskip=8pt plus 3pt}
+
+% \shorttitle feeds the running head and the PDF metadata.
+\newcommand\vs@shorttitle{}
+\newcommand\shorttitle[1]{\gdef\vs@shorttitle{#1}\hypersetup{pdftitle={#1}}}
+\newcommand\vs@byline{}
+\newcommand\byline[1]{\gdef\vs@byline{#1}\hypersetup{pdfauthor={#1}}}
+\AtBeginDocument{\ifx\vs@shorttitle\@empty
+  \PackageError{visual-summary}{Set \string\shorttitle{...} in the preamble}{}\fi}
+
+% Identifiers and paths: breaks lines, needs no escaping.
+% Do not use it inside headings; write \texttt there.
+\DeclareUrlCommand\code{\urlstyle{tt}}
+
+\newcommand\vs@track[1]{{\addfontfeatures{LetterSpace=12}\MakeUppercase{#1}}}
+
+% ---- Drawings -------------------------------------------------------------
+\tikzset{
+  every picture/.append style={line width=0.8pt, draw=ink, text=ink},
+  box/.style={draw=ink, fill=white, align=center, inner sep=5pt, minimum height=7mm},
+  softbox/.style={box, fill=soft},
+  strongbox/.style={box, fill=strong},
+  hotbox/.style={box, draw=accent, text=accent},
+  flow/.style={draw=ink, -{Stealth[length=2.2mm]}},
+  hotflow/.style={flow, draw=accent},
+  hatch/.style={pattern={Lines[angle=45, distance=3pt, line width=0.3pt]}, pattern color=accent},
+  note/.style={font=\footnotesize\itshape, align=center, inner sep=2pt},
+  onfill/.style={note, fill=white, inner sep=3pt},
+}
+
+\newsavebox\vs@drawing
+\newcommand\vs@caption{}
+% \begin{drawing}[caption] ... \end{drawing}
+% Too wide a drawing shrinks to fit, and build.py reports it.
+\newenvironment{drawing}[1][]{%
+  \gdef\vs@caption{#1}\begin{lrbox}{\vs@drawing}\ignorespaces
+}{%
+  \unskip\end{lrbox}%
+  \par\addvspace{12pt plus 10pt minus 3pt}%
+  \noindent\begin{minipage}{\linewidth}\centering
+  \ifdim\wd\vs@drawing>\linewidth
+    \PackageWarning{visual-summary}{Drawing too wide: \the\wd\vs@drawing\space in \the\linewidth}%
+    \resizebox{\linewidth}{!}{\usebox\vs@drawing}%
+  \else\usebox\vs@drawing\fi
+  \ifx\vs@caption\@empty\else\par\vspace{5pt}{\footnotesize\itshape\color{quiet}\vs@caption\par}\fi
+  \end{minipage}\par\addvspace{12pt plus 10pt minus 3pt}%
+}
+
+% ---- Lists ----------------------------------------------------------------
+\newcounter{vs@step}
+\newenvironment{steps}{%
+  \begin{list}{{\color{accent}\itshape\arabic{vs@step}}}{%
+    \usecounter{vs@step}\setlength\leftmargin{1.6em}\setlength\labelwidth{1em}%
+    \setlength\labelsep{0.6em}\setlength\itemsep{3pt}\setlength\parsep{0pt}%
+    \setlength\topsep{5pt}}\raggedright
+}{\end{list}}
+
+\newcounter{vs@source}
+\newenvironment{sourcelist}{%
+  \begin{list}{[\arabic{vs@source}]}{%
+    \usecounter{vs@source}\setlength\leftmargin{2.2em}\setlength\labelwidth{1.7em}%
+    \setlength\labelsep{0.5em}\setlength\itemsep{4pt}\setlength\parsep{0pt}%
+    \setlength\topsep{5pt}}\small\raggedright
+}{\end{list}}

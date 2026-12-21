@@ -1,0 +1,76 @@
+\documentclass{handbook}
+\title{Understanding\\Little's Law}
+\shorttitle{Understanding Little's Law}
+\subtitle{From queue length to capacity planning}
+\byline{Example handbook}
+\audience{A SHORT HANDBOOK FOR ENGINEERS WHO SIZE SYSTEMS}
+
+\begin{document}
+\cover{%
+\begin{tikzpicture}
+  \node[softbox] (in) {Arrivals\\$\lambda$ per second};
+  \node[strongbox, right=16mm of in, minimum width=46mm, minimum height=16mm] (sys) {In the system\\$L = \lambda W$};
+  \node[softbox, right=16mm of sys] (out) {Departures\\$\lambda$ per second};
+  \draw[flow] (in) -- (sys); \draw[flow] (sys) -- (out);
+  \draw[decorate, decoration={brace, mirror, amplitude=5pt}] ([yshift=-3mm]sys.south west) -- node[note, below=6pt] {each item stays $W$ seconds} ([yshift=-3mm]sys.south east);
+\end{tikzpicture}}
+
+\topic{The law}{What does the law connect?}
+A stable system holds an average of $L$ items. Items arrive at an average rate
+$\lambda$ and each stays for an average time $W$. The three averages obey
+\[ \boxed{L = \lambda W} \]
+Know any two and the third follows.
+
+\heading{Count the items in flight}
+Suppose 4 requests arrive each second and each takes 0.5 seconds. On average
+$4 \times 0.5 = 2$ requests are in flight.
+
+\begin{drawing}[Eight requests over two seconds. From 0.25\,s to 2\,s, any vertical line crosses two bars.]
+\begin{tikzpicture}[x=42mm, y=5mm]
+  \foreach \i in {0,...,7} {\pgfmathsetmacro\s{\i*0.25}
+    \pgfmathtruncatemacro\r{mod(\i,2)}
+    \draw[fill=soft] (\s,-\r) rectangle ++(0.5,0.8);}
+  \draw[flow] (0,-1.6) -- (2.45,-1.6) node[right] {time};
+  \foreach \t in {0,1,2} {\draw (\t,-1.5) -- (\t,-1.7) node[below] {\small \t\,s};}
+  \draw[dashed] (1.12,1.1) -- (1.12,-1.6);
+\end{tikzpicture}
+\end{drawing}
+
+\heading{What the law does not need}
+It makes no assumption about the arrival pattern, the order of service or the
+number of servers. It needs a stable system: over the long run, as many items
+leave as arrive.
+
+\takeaway{The law relates averages. It says nothing about the slowest one percent.}
+\sources{[1]}
+
+\topic{Worked example}{How many workers do we need?}
+A queue receives 200 messages per second. Each message keeps one worker busy
+for 30 milliseconds. Apply the law to the workers alone:
+\[ L = 200 \times 0.030 = 6 \text{ busy workers}. \]
+
+\heading{Leave room above the average}
+Six workers would run at full load, and any burst would build a queue. Divide
+by the utilisation you accept.
+
+\begin{center}\begin{tabular}{lrr}
+\toprule
+\textbf{Target utilisation} & \textbf{Calculation} & \textbf{Workers}\\\midrule
+100\% & $6 / 1.00$ & 6\\
+75\%  & $6 / 0.75$ & 8\\
+60\%  & $6 / 0.60$ & 10\\\bottomrule
+\end{tabular}\end{center}
+
+\heading{An easy mistake}
+$W$ must cover the same boundary as $L$. If $W$ includes time in the queue, $L$
+counts queued messages as well as busy workers.
+
+\takeaway{Draw the boundary first. Then measure the arrivals and the time inside it.}
+\sources{[1]}
+
+\sourcespage
+\begin{sourcelist}
+  \item J. D. C. Little (1961). A Proof for the Queuing Formula: $L = \lambda W$.
+        \emph{Operations Research} 9(3), 383--387.
+\end{sourcelist}
+\end{document}

@@ -1,0 +1,68 @@
+\documentclass[red]{fieldguide}
+\title{How to Keep\\\highlight{Work in Progress}\\Small}
+\shorttitle{How to Keep Work in Progress Small}
+\byline{Example field guide}
+
+\begin{document}
+\maketitle
+\begin{lead}{M}ost teams start work faster than they finish it. Each new
+task feels like progress, so the pile of open work grows and everything in it
+gets older.
+
+Keeping the pile small is the cheapest way to finish sooner. It needs no extra
+people and no new tools.
+\end{lead}
+
+\topic{Starting vs. Finishing}
+A task helps nobody until it is done. While it is open it still costs
+attention: someone must remember it, report on it and keep it up to date.
+
+\begin{drawing}
+\begin{tikzpicture}
+  \draw[flow] (0,0) -- (5.6,0) node[note, below left] {Time};
+  \draw[flow] (0,0) -- (0,3.1);
+  \fill[hatch] (0.2,0.2) -- (5.2,2.7) -- (5.2,1.1) -- cycle;
+  \draw (0.2,0.2) -- (5.2,2.7) node[note, above left=0pt and 6pt] {Started};
+  \draw[draw=accent, dashed] (0.2,0.2) -- (5.2,1.1) node[note, below left=9pt and 0pt] {Finished};
+  \node[onfill] at (4.1,1.55) {Open work};
+\end{tikzpicture}
+\end{drawing}
+
+Picture a team that starts five tasks a week and finishes three. After ten
+weeks it has twenty open tasks. Nobody was idle, yet each week the wait for any
+one task got longer.
+
+\fieldrule{Before you start a task, ask which open task you could finish instead.}
+
+\topic{Set a Limit}
+A \textbf{limit} is a number of open tasks that the team agrees not to pass.
+When the board is full, nobody starts. They help to finish.
+
+\begin{drawing}
+\begin{tikzpicture}[x=9mm, y=9mm]
+  \foreach \i in {0,1,2} {\draw[fill=soft] (\i*1.15,0) rectangle ++(1,1);}
+  \draw[draw=accent, dashed] (3.6,-0.4) -- (3.6,1.5) node[note, above, text=accent] {Limit};
+  \draw[dashed] (4.6,0) rectangle ++(1,1);
+  \node[note] at (1.65,-0.35) {Open};
+  \node[note] at (5.1,-0.35) {Waits};
+\end{tikzpicture}
+\end{drawing}
+
+The right number is a little lower than comfortable. If the limit never stops
+anyone, it does nothing.
+
+\fieldrule{Set the limit to today's open work minus one. Lower it when it stops hurting.}
+
+\topic{Start This Week}
+\begin{steps}
+  \item List every open task on one page.
+  \item Cross out what nobody would miss.
+  \item Agree on a limit and write it at the top.
+  \item When you reach it, finish before you start.
+\end{steps}
+
+\sourcespage
+\begin{sourcelist}
+  \item Written for this example. A real guide lists each note, document or URL here.
+\end{sourcelist}
+\end{document}

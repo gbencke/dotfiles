@@ -10,7 +10,7 @@ This repository holds task-specific skills for an AI agent. Each skill is a self
 | `programming.languages/` | Language-specific guidance and review checklists: Go architecture and review, and C4 architecture docs for any repo. |
 | `review/` | Code review and analysis skills: codegraph, pinned ESLint and tech-debt runners, diagnosis, change amplification, reverse engineering, possibility analysis, and strict quality audits. |
 | `utils/` | General utilities: skill discovery, bookmarks, session transcripts, e2e evidence videos, Telegram search, pacman cache cleanup, and media download. |
-| `writing/` | Prose and technical-writing skills: the Zinsser method, ASD-STE100 Simplified Technical English, and writing for Product Owners and Project Managers. |
+| `writing/` | Prose and technical-writing skills: the Zinsser method, ASD-STE100 Simplified Technical English, writing for Product Owners and Project Managers, and illustrated PDF summaries. |
 
 ## How a skill works
 
